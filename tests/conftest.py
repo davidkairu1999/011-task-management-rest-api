@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from task_api.database import initialize_database
 
 from task_api.app import create_app
+from task_api.database import initialize_database
 
 
 @dataclass
