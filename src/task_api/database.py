@@ -53,13 +53,7 @@ def _path(value: str | Path) -> Path:
     return path
 
 
-def _regular(path: Path) -> os.stat_result:
-    try:
-        info = path.lstat()
-    except OSError:
-        raise DatabaseError(
-            "Database file is unavailable; initialize it explicitly."
-        ) from None
+def _validate_regular(info: os.stat_result) -> None:
     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
         raise DatabaseError("Database must be a regular file with exactly one link.")
     if os.name == "posix":
@@ -67,17 +61,33 @@ def _regular(path: Path) -> os.stat_result:
             raise DatabaseError("Database must be owned by the current user.")
         if info.st_mode & 0o077:
             raise DatabaseError("Database permissions must allow only owner access.")
+
+
+def _regular(path: Path) -> os.stat_result:
+    try:
+        info = path.lstat()
+    except OSError:
+        raise DatabaseError(
+            "Database file is unavailable; initialize it explicitly."
+        ) from None
+    _validate_regular(info)
     return info
 
 
 def _sidecars(path: Path, *, initializing: bool = False) -> None:
-    # SQLite reserves these names. Never initialize beside a preexisting entry.
+    # Journals may legitimately disappear as another request commits.
+    # One lstat snapshot avoids an exists()/lstat() race during that cleanup.
     for suffix in ("-journal", "-wal", "-shm"):
         companion = path.with_name(path.name + suffix)
-        if companion.exists() or companion.is_symlink():
-            if initializing:
-                raise DatabaseError("Database companion paths already exist.")
-            _regular(companion)
+        try:
+            info = companion.lstat()
+        except FileNotFoundError:
+            continue
+        except OSError:
+            raise DatabaseError("Unable to inspect database companion files.") from None
+        if initializing:
+            raise DatabaseError("Database companion paths already exist.")
+        _validate_regular(info)
 
 
 def _open(path: Path, mode: str) -> sqlite3.Connection:

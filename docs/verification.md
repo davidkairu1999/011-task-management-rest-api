@@ -5,10 +5,10 @@ Observed on 2026-12-02 using Python 3.12.2 and the pinned project-local environm
 | Check | Actual result |
 |---|---|
 | Ruff lint / formatting | Passed |
-| Automated pytest tests | 82 passed |
-| Statement coverage | 403/420 = 95.95% |
-| Branch coverage | 81/94 = 86.17% |
-| Combined coverage | 94.16% |
+| Automated pytest tests | 83 passed |
+| Statement coverage | 408/427 = 95.55% |
+| Branch coverage | 79/92 = 85.87% |
+| Combined coverage | 93.83% |
 | Dependency consistency | No broken requirements |
 | Vulnerability audit | Zero known findings across 53 pinned dependencies |
 | Source distribution / wheel | Built successfully |
@@ -20,7 +20,10 @@ validation and safe error responses, combined filters, pagination and stable IDs
 UTC timestamps, repeated completion, reopening and transactional rollback.
 Storage tests exercise exclusive creation, symlink/hardlink/permission rejection,
 foreign-key setup, exact schema validation including unexpected triggers/views,
-connection closure, query-only reads and failure cleanup. HTTP tests check actual
+connection closure, query-only reads and failure cleanup. A deterministic regression
+verifies that a journal disappearing during another request's commit does not
+become a false database failure: companion checks use one `lstat` snapshot.
+HTTP tests check actual
 chunk counts, malformed length headers, disconnects and sanitized 500/503 responses.
 
 The [actual installed HTTP transcript](demo.txt) records health, creation, combined
@@ -44,3 +47,10 @@ advisories at execution time, not a future security guarantee.
 The exact public release, matching CI and consolidated portfolio/index evidence
 are recorded separately in [project-report.md](project-report.md). Personal review,
 walkthrough and the reserved due-date change remain pending.
+
+The companion-file race correction was reverified with no-cache Ruff, all 83
+tests, source/wheel builds and the clean installed-wheel loopback smoke. Logs are
+retained locally in `.qa/race-fix-ruff.log`, `.qa/race-fix-format.log`,
+`.qa/race-fix-pytest.log`, `.qa/race-fix-build.log` and
+`.qa/race-fix-wheel.log`. Dependency results above are retained from the same
+verified pinned environment; this correction changes no dependencies.

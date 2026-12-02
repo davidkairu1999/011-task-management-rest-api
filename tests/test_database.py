@@ -258,3 +258,17 @@ def test_constructor_is_read_only_then_operations_use_existing_rw_uri(
     assert calls[0][0].endswith("?mode=ro")
     assert calls[1][0].endswith("?mode=rw")
     assert all(kwargs["uri"] for _, kwargs in calls)
+
+
+def test_journal_disappearance_does_not_become_a_database_failure(db_path, monkeypatch):
+    journal = Path(str(db_path) + "-journal")
+    original_exists = Path.exists
+
+    def stale_exists(path):
+        # Model an existence probe that ran immediately before SQLite removed it.
+        # The subsequent metadata lookup sees the now-absent journal.
+        return True if path == journal else original_exists(path)
+
+    monkeypatch.setattr(Path, "exists", stale_exists)
+    with Database(db_path).connection() as connection:
+        assert connection.execute("SELECT 1").fetchone()[0] == 1

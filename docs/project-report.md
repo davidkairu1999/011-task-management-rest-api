@@ -6,12 +6,14 @@
 portfolio/index synchronization will be recorded after their actual verification.
 Personal documentation review, walkthrough and independent change remain pending.
 
-82 tests passed; statement coverage 95.95% and branch
-coverage 86.17% (94.16% combined).
+83 tests passed; statement coverage 95.55% and branch
+coverage 85.87% (93.83% combined).
 Ruff lint/format, dependency consistency, audit (zero known findings across
 53 dependencies), source/wheel builds and clean installed-wheel
 loopback HTTP verification passed. See [verification.md](verification.md) and the
-[actual synthetic transcript](demo.txt).
+[actual synthetic transcript](demo.txt). The local verification also includes a
+regression for SQLite journal disappearance during a concurrent commit; a single
+metadata snapshot avoids a false storage failure without changing the schema or API.
 
 ## Implemented behavior
 
