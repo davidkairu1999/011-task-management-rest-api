@@ -1,0 +1,38 @@
+PROJECT 011 — ACTUAL INSTALLED SYNTHETIC HTTP DEMONSTRATION
+Loopback only. UTC timestamps are actual observations, not benchmarks.
+
+GET /health
+HTTP 200
+{"status": "ok"}
+
+POST /tasks {"title": "Review synthetic API example", "priority": "high"}
+HTTP 201
+{"completed": false, "completed_at": null, "created_at": "2026-12-02T06:10:21.387406Z", "id": 1, "priority": "high", "title": "Review synthetic API example"}
+
+GET /tasks?completed=false&priority=high&limit=2
+HTTP 200
+{"items": [{"completed": false, "completed_at": null, "created_at": "2026-12-02T06:10:21.387406Z", "id": 1, "priority": "high", "title": "Review synthetic API example"}], "limit": 2, "offset": 0, "total": 1}
+
+PATCH /tasks/1 {"completed": true}
+HTTP 200
+{"completed": true, "completed_at": "2026-12-02T06:10:21.392198Z", "created_at": "2026-12-02T06:10:21.387406Z", "id": 1, "priority": "high", "title": "Review synthetic API example"}
+
+PATCH /tasks/1 {"completed": true}
+HTTP 200
+{"completed": true, "completed_at": "2026-12-02T06:10:21.392198Z", "created_at": "2026-12-02T06:10:21.387406Z", "id": 1, "priority": "high", "title": "Review synthetic API example"}
+
+PATCH /tasks/1 {"completed": false}
+HTTP 200
+{"completed": false, "completed_at": null, "created_at": "2026-12-02T06:10:21.387406Z", "id": 1, "priority": "high", "title": "Review synthetic API example"}
+
+POST /tasks {"title": ""}
+HTTP 422
+{"error": {"code": "invalid_request", "message": "Request validation failed."}}
+
+DELETE /tasks/1
+HTTP 204
+(empty body)
+
+GET /tasks/1
+HTTP 404
+{"error": {"code": "not_found", "message": "Task not found."}}
